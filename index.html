@@ -1,0 +1,2314 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LEVEL UP — High-Stakes Habit & Fitness RPG</title>
+<style>
+  :root {
+    --bg-void: #06080e;
+    --bg-panel: #0d1220;
+    --bg-panel-2: #131a2e;
+    --bg-card: #0f1526;
+    --border-dim: #1e2944;
+    --text-main: #f1f5ff;
+    --text-muted: #93a4c3;
+    --accent-cyan: #22d3ee;
+    --accent-blue: #3b82f6;
+    --accent-purple: #a855f7;
+    --accent-amber: #f59e0b;
+    --accent-red: #ef4444;
+    --accent-green: #10b981;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(34, 211, 238, 0.1), transparent 42%),
+      radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.11), transparent 44%),
+      radial-gradient(circle at 50% 95%, rgba(239, 68, 68, 0.06), transparent 48%),
+      var(--bg-void);
+    color: var(--text-main);
+    min-height: 100vh;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  .app-shell {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 18px 16px 72px;
+  }
+
+  .top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 18px;
+    background: linear-gradient(135deg, rgba(19, 26, 46, 0.96), rgba(10, 14, 25, 0.98));
+    border: 1px solid var(--border-dim);
+    border-radius: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  .brand-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-logo {
+    font-size: 1.3rem;
+    font-weight: 900;
+    letter-spacing: 2.2px;
+    background: linear-gradient(90deg, var(--accent-cyan), #60a5fa, var(--accent-purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .class-pill {
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(168, 85, 247, 0.16);
+    border: 1px solid rgba(168, 85, 247, 0.48);
+    color: #f3e8ff;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+
+  .player-tag {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .hud-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hud-chip {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: 10px;
+    padding: 6px 11px;
+    font-size: 0.8rem;
+  }
+
+  .hud-chip strong { color: var(--accent-cyan); }
+  .hud-chip.coin strong { color: var(--accent-amber); }
+  .hud-chip.streak strong { color: #fb923c; }
+  .hud-chip.shield-active {
+    border-color: rgba(16, 185, 129, 0.7);
+    background: rgba(16, 185, 129, 0.14);
+    color: #a7f3d0;
+  }
+
+  button, select.mini-select {
+    font-family: inherit;
+    border-radius: 10px;
+    font-weight: 700;
+    transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+  }
+
+  button:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+
+  button:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  select.mini-select {
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border-dim);
+    padding: 7px 10px;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+    color: #03101d;
+    padding: 9px 14px;
+    font-size: 0.84rem;
+  }
+
+  .btn-secondary {
+    background: var(--bg-panel-2);
+    color: var(--text-main);
+    border: 1px solid var(--border-dim);
+    padding: 8px 12px;
+    font-size: 0.82rem;
+  }
+
+  .btn-danger {
+    background: rgba(239, 68, 68, 0.15);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    padding: 8px 12px;
+    font-size: 0.82rem;
+  }
+
+  .btn-amber {
+    background: linear-gradient(135deg, #fbbf24, #d97706);
+    color: #190d00;
+    padding: 8px 13px;
+    font-size: 0.82rem;
+  }
+
+  .btn-purple {
+    background: linear-gradient(135deg, #c084fc, #7e22ce);
+    color: #fff;
+    padding: 8px 13px;
+    font-size: 0.82rem;
+  }
+
+  .stakes-strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 16px;
+    margin-bottom: 16px;
+    border-radius: 14px;
+    background: linear-gradient(90deg, rgba(239, 68, 68, 0.12), rgba(168, 85, 247, 0.1), rgba(34, 211, 238, 0.08));
+    border: 1px solid rgba(239, 68, 68, 0.34);
+    font-size: 0.82rem;
+  }
+
+  .stakes-strip strong { color: #fca5a5; }
+  .stakes-safe strong { color: #6ee7b7; }
+
+  .exp-banner {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-dim);
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+
+  .exp-header {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 14px;
+    background: #060911;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid #1c263d;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue), var(--accent-purple));
+    transition: width 0.3s ease;
+  }
+
+  .exp-subrow {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .tab-btn {
+    background: var(--bg-panel);
+    color: var(--text-muted);
+    border: 1px solid var(--border-dim);
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 0.86rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tab-btn.active {
+    background: rgba(34, 211, 238, 0.15);
+    color: var(--text-main);
+    border-color: var(--accent-cyan);
+  }
+
+  .badge-dot {
+    background: var(--accent-amber);
+    color: #140b00;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 999px;
+  }
+
+  .badge-purple {
+    background: var(--accent-purple);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 999px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+    gap: 16px;
+  }
+
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-dim);
+    border-radius: 16px;
+    padding: 18px;
+  }
+
+  .panel-title {
+    font-size: 1.02rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-desc {
+    font-size: 0.83rem;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+  }
+
+  .quest-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .quest-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: 12px;
+    padding: 13px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .quest-card.done {
+    border-color: rgba(16, 185, 129, 0.45);
+    background: rgba(16, 185, 129, 0.06);
+  }
+
+  .quest-motion-meter {
+    margin-top: 8px;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .quest-motion-bar {
+    width: 100%;
+    height: 6px;
+    background: #070b14;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 4px;
+    border: 1px solid #1b263d;
+  }
+
+  .quest-motion-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent-amber), var(--accent-cyan));
+    transition: width 0.25s ease;
+  }
+
+  .quest-guide-box {
+    margin-top: 9px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    background: rgba(6, 9, 17, 0.72);
+    border: 1px solid rgba(34, 211, 238, 0.25);
+    font-size: 0.76rem;
+    color: #cbd5e1;
+  }
+
+  .quest-guide-box strong {
+    color: var(--accent-cyan);
+  }
+
+  .motion-tracker-box {
+    background: linear-gradient(150deg, rgba(34, 211, 238, 0.1), rgba(15, 21, 38, 0.96));
+    border: 1px solid rgba(34, 211, 238, 0.42);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+
+  .motion-readout-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px;
+    margin: 10px 0;
+  }
+
+  .motion-cell {
+    background: rgba(6, 9, 17, 0.72);
+    border: 1px solid var(--border-dim);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+
+  .motion-cell .mk {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+
+  .motion-cell .mv {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--accent-cyan);
+    margin-top: 2px;
+  }
+
+  .quest-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+    font-size: 0.74rem;
+  }
+
+  .tag {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.12);
+    color: #cbd5e1;
+  }
+
+  .tag.exp { background: rgba(34, 211, 238, 0.13); color: #67e8f9; }
+  .tag.cat { background: rgba(168, 85, 247, 0.15); color: #e9d5ff; }
+  .tag.ok { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; }
+
+  .window-pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .window-pill {
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    color: var(--text-muted);
+  }
+
+  .window-pill.active-window {
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+    background: rgba(34, 211, 238, 0.08);
+  }
+
+  .side-quest-box {
+    background: linear-gradient(145deg, rgba(168, 85, 247, 0.13), rgba(15, 21, 38, 0.96));
+    border: 1px solid rgba(168, 85, 247, 0.45);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .mystery-box-card {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(168, 85, 247, 0.12));
+    border: 1px solid rgba(245, 158, 11, 0.52);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+  }
+
+  .item-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+    gap: 12px;
+  }
+
+  .item-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .item-qty {
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(34, 211, 238, 0.14);
+    color: var(--accent-cyan);
+    white-space: nowrap;
+  }
+
+  .item-desc {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  .item-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .squad-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .squad-member-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: 12px;
+    padding: 13px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .squad-member-card.rival-focus {
+    border-color: rgba(168, 85, 247, 0.55);
+  }
+
+  .duel-arena-box {
+    background: linear-gradient(150deg, rgba(168, 85, 247, 0.14), rgba(15, 21, 38, 0.96));
+    border: 1px solid rgba(168, 85, 247, 0.48);
+    border-radius: 14px;
+    padding: 15px;
+    margin-bottom: 12px;
+  }
+
+  .duel-scoreboard {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 10px;
+    align-items: center;
+    margin-top: 12px;
+    background: rgba(6, 9, 17, 0.72);
+    border: 1px solid var(--border-dim);
+    border-radius: 12px;
+    padding: 12px;
+  }
+
+  .duel-side {
+    text-align: center;
+  }
+
+  .duel-score-num {
+    font-size: 1.35rem;
+    font-weight: 900;
+    color: var(--accent-cyan);
+  }
+
+  .duel-vs {
+    font-size: 0.82rem;
+    font-weight: 900;
+    color: var(--accent-amber);
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: rgba(245, 158, 11, 0.14);
+  }
+
+  .class-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .class-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: 12px;
+    padding: 14px;
+  }
+
+  .class-card.current {
+    border-color: var(--accent-purple);
+    background: linear-gradient(160deg, rgba(168, 85, 247, 0.14), var(--bg-card));
+  }
+
+  .rank-ladder {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .rank-pill-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 0.76rem;
+  }
+
+  .rank-pill-card.active-rank {
+    border-color: var(--accent-cyan);
+    background: rgba(34, 211, 238, 0.1);
+  }
+
+  .stat-bars, .profile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+  }
+
+  .mini-stat, .profile-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .mini-stat .label, .profile-box .k {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+  }
+
+  .mini-stat .val {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--accent-cyan);
+    margin-top: 2px;
+  }
+
+  .profile-box .v {
+    font-size: 0.94rem;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .sim-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-dim);
+  }
+
+  .log-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 260px;
+    overflow-y: auto;
+  }
+
+  .log-entry {
+    background: var(--bg-card);
+    border-left: 3px solid var(--accent-cyan);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.8rem;
+  }
+
+  .log-entry.penalty {
+    border-left-color: var(--accent-red);
+    background: rgba(239, 68, 68, 0.08);
+  }
+
+  .log-entry.shield {
+    border-left-color: var(--accent-green);
+    background: rgba(16, 185, 129, 0.08);
+  }
+
+  .log-entry.loot {
+    border-left-color: var(--accent-amber);
+    background: rgba(245, 158, 11, 0.08);
+  }
+
+  .log-time {
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    margin-left: 6px;
+  }
+
+  .toast-stack {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 340px;
+    pointer-events: none;
+  }
+
+  .toast {
+    background: #131b30;
+    border: 1px solid var(--accent-cyan);
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 0.82rem;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+  }
+
+  .toast.warn { border-color: var(--accent-red); }
+  .toast.gold { border-color: var(--accent-amber); }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 5, 11, 0.88);
+    backdrop-filter: blur(8px);
+    z-index: 120;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow-y: auto;
+  }
+
+  .setup-card {
+    width: 100%;
+    max-width: 520px;
+    background: linear-gradient(160deg, #131b31, #0a0e1b);
+    border: 1px solid rgba(34, 211, 238, 0.48);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  }
+
+  .setup-kicker {
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent-cyan);
+    margin-bottom: 4px;
+  }
+
+  .setup-title {
+    font-size: 1.42rem;
+    font-weight: 900;
+    margin-bottom: 6px;
+  }
+
+  .setup-sub {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  .form-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+  }
+
+  .field-group { margin-bottom: 12px; }
+
+  .field-group label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin-bottom: 5px;
+  }
+
+  .field-group input, .field-group select {
+    width: 100%;
+    background: #070b15;
+    border: 1px solid var(--border-dim);
+    color: var(--text-main);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    font-family: inherit;
+  }
+
+  .setup-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .portal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, #142042 0%, #05070d 76%);
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+  }
+
+  .portal-stage {
+    position: relative;
+    width: 196px;
+    height: 196px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  .portal-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid transparent;
+  }
+
+  .portal-ring.r1 {
+    inset: 0;
+    border-top-color: var(--accent-cyan);
+    border-bottom-color: var(--accent-purple);
+    animation: spinP 1.6s linear infinite;
+  }
+
+  .portal-ring.r2 {
+    inset: 22px;
+    border-left-color: var(--accent-amber);
+    border-right-color: var(--accent-cyan);
+    animation: spinPRev 1.1s linear infinite;
+  }
+
+  .portal-core {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(34, 211, 238, 0.35), rgba(168, 85, 247, 0.2));
+    border: 1px solid rgba(34, 211, 238, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    letter-spacing: 1px;
+    box-shadow: 0 0 36px rgba(34, 211, 238, 0.35);
+  }
+
+  @keyframes spinP { to { transform: rotate(360deg); } }
+  @keyframes spinPRev { to { transform: rotate(-360deg); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .portal-ring.r1, .portal-ring.r2 { animation: none; }
+    button { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <div id="setupModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+    <div class="setup-card">
+      <div class="setup-kicker">Gerbang Awal • Pembuatan Karakter</div>
+      <h2 id="setupTitle" class="setup-title">Masuk ke Dunia LEVEL UP</h2>
+      <p class="setup-sub">Isi identitas dan data fisik awalmu. Setelah masuk, setiap hari menuntut aksi—atau taruhannya akan terasa.</p>
+      <form id="setupForm">
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label for="inputName">Nama Karakter</label>
+            <input id="inputName" type="text" maxlength="32" placeholder="Contoh: Raka" required />
+          </div>
+          <div class="field-group">
+            <label for="inputAge">Umur (tahun)</label>
+            <input id="inputAge" type="number" min="10" max="100" step="1" placeholder="25" required />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label for="inputWeight">Berat Badan (kg)</label>
+            <input id="inputWeight" type="number" min="25" max="300" step="0.1" placeholder="68.0" required />
+          </div>
+          <div class="field-group">
+            <label for="inputHeight">Tinggi Badan (cm)</label>
+            <input id="inputHeight" type="number" min="100" max="250" step="0.1" placeholder="170" required />
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="inputActiveWindow">Waktu Aktif Utama</label>
+          <select id="inputActiveWindow">
+            <option value="auto">Otomatis</option>
+            <option value="Pagi">Pagi</option>
+            <option value="Siang">Siang</option>
+            <option value="Sore">Sore</option>
+            <option value="Malam">Malam</option>
+          </select>
+        </div>
+        <div class="setup-actions">
+          <button type="button" id="quickDefaultBtn" class="btn-secondary">Mulai Cepat (Default)</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" id="cancelSetupBtn" class="btn-secondary hidden">Batal</button>
+            <button type="submit" id="submitSetupBtn" class="btn-primary">Aktifkan Portal</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="portalOverlay" class="portal-backdrop hidden" role="status" aria-live="polite">
+    <div class="portal-stage">
+      <div class="portal-ring r1"></div>
+      <div class="portal-ring r2"></div>
+      <div class="portal-core">PORTAL</div>
+    </div>
+    <div style="font-size:1.18rem; font-weight:900; letter-spacing:1.2px; color:var(--accent-cyan); margin-bottom:6px;">
+      TERTARIK KE DUNIA LEVEL UP
+    </div>
+    <p style="max-width:450px; font-size:0.95rem; color:#e2e8f0; margin-bottom:16px;">
+      "Di dunia ini, diam tanpa gerak berarti kehilangan pijakan. Selesaikan misimu hari ini atau hadapi potongannya."
+    </p>
+    <button type="button" id="skipPortalBtn" class="btn-secondary">Lewati Portal</button>
+  </div>
+
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="brand-logo">LEVEL UP</div>
+        <span id="headerClassBadge" class="class-pill">Novice • H</span>
+        <span id="headerPlayerName" class="player-tag"></span>
+      </div>
+      <div class="hud-stats">
+        <div class="hud-chip streak">🔥 Streak: <strong id="hudStreak">0</strong></div>
+        <div class="hud-chip">🏆 Best: <strong id="hudBestStreak">0</strong></div>
+        <div class="hud-chip coin">🪙 Koin: <strong id="hudCoins">0</strong></div>
+        <div id="hudShieldChip" class="hud-chip">🛡️ Shield: <strong id="hudShieldStatus">Nonaktif</strong></div>
+        <button type="button" id="openEditProfileBtn" class="btn-secondary">Edit Karakter</button>
+        <button type="button" id="resetDemoBtn" class="btn-danger">Reset Demo</button>
+      </div>
+    </header>
+
+    <div id="stakesBanner" class="stakes-strip">
+      <span id="stakesMessage">Aturan Bertahan: Bolong 1 hari tanpa Shield aktif = <strong>Streak ke-0</strong> &amp; <strong>50% EXP misi kemarin hangus</strong> (Level tidak turun).</span>
+      <span id="estPenaltyText" style="color:var(--text-muted);">Estimasi potongan jika bolong tanpa Shield: <strong>0 EXP</strong></span>
+    </div>
+
+    <section class="exp-banner">
+      <div class="exp-header">
+        <div style="font-weight:800;">
+          LEVEL <span id="hudLevel" style="color:var(--accent-cyan);">1</span> — <span id="hudTierName">Rank H — Recruits (H → S)</span>
+        </div>
+        <div style="font-size:0.86rem; color:var(--text-muted);">
+          <strong id="hudExp" style="color:var(--text-main);">0</strong> / <span id="hudNextExp">140</span> EXP
+        </div>
+      </div>
+      <div class="progress-track">
+        <div id="expBarFill" class="progress-fill"></div>
+      </div>
+      <div class="exp-subrow">
+        <div>EXP Misi Hari Ini: <strong id="hudTodayExp">0</strong> • EXP Misi Kemarin: <strong id="hudYesterdayExp">0</strong></div>
+        <div>Sesi Selesai: <strong id="hudSessions">0</strong> • Bonus Class: <strong id="hudClassBonus">+0%</strong></div>
+      </div>
+    </section>
+
+    <nav class="nav-tabs" aria-label="Navigasi Utama">
+      <button type="button" class="tab-btn active" data-tab="quests">⚔️ Misi &amp; Side Quest</button>
+      <button type="button" class="tab-btn" data-tab="inventory">🎒 Tas <span id="invBadge" class="badge-dot hidden">0</span></button>
+      <button type="button" class="tab-btn" data-tab="shop">🛒 Toko</button>
+      <button type="button" class="tab-btn" data-tab="squad">👥 Squad &amp; Duel <span id="duelBadge" class="badge-purple">0W</span></button>
+      <button type="button" class="tab-btn" data-tab="class">🛡️ Class, Rank &amp; Profil</button>
+    </nav>
+
+    <main id="tab-quests" class="grid-2">
+      <section class="panel">
+        <div class="panel-title">
+          <span>Misi Harian Utama</span>
+          <span id="dailyProgressLabel" style="font-size:0.8rem; color:var(--accent-cyan);">0/3</span>
+        </div>
+        <p class="panel-desc">Durasi sesi otomatis mengikuti menit misi &amp; naik tiap rank guild (H → S). Bolong tanpa Shield aktif = Streak ke-0 &amp; 50% EXP misi kemarin terpotong.</p>
+        <div id="motionTrackerPanel" class="motion-tracker-box"></div>
+        <div id="dailyQuestList" class="quest-list"></div>
+        <div class="sim-toolbar">
+          <button type="button" id="simNextDayBtn" class="btn-amber">⏭️ Simulasi Ganti Hari</button>
+          <button type="button" id="simBonusSideBtn" class="btn-secondary">⚡ Simulasi Bonus Side Quest</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title"><span>Side Quest &amp; Mystery Box</span></div>
+        <p class="panel-desc">Koin utama berasal dari membuka Mystery Box dan menjual item di Tas—fokus misi harian tetap terjaga.</p>
+        <div class="window-pill-row" id="windowPills"></div>
+        <div id="sideQuestContainer" class="side-quest-box"></div>
+        <div id="mysteryBoxArea"></div>
+        <div style="margin-top:14px;">
+          <div class="panel-title" style="font-size:0.9rem; margin-bottom:8px;">Catatan Dunia / Log</div>
+          <div id="activityLog" class="log-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <section id="tab-inventory" class="panel hidden">
+      <div class="panel-title">
+        <span>Tas / Inventory</span>
+        <span style="font-size:0.8rem; color:var(--text-muted);">Maks Streak Shield: 3</span>
+      </div>
+      <p class="panel-desc">Pasang Streak Shield secara manual sebelum hari padat agar tidak kelupaan, pakai XP Tonic, atau jual item berlebih menjadi Koin.</p>
+      <div id="inventoryGrid" class="item-grid"></div>
+    </section>
+
+    <section id="tab-shop" class="panel hidden">
+      <div class="panel-title">
+        <span>Toko</span>
+        <span style="font-size:0.84rem; color:var(--accent-amber);">Saldo Koin: <strong id="shopCoinBalance">0</strong></span>
+      </div>
+      <p class="panel-desc">Gunakan Koin hasil Mystery Box atau jual item dari Tas untuk menyiapkan bekal sebelum hari sibuk.</p>
+      <div id="shopGrid" class="item-grid"></div>
+    </section>
+
+    <section id="tab-squad" class="grid-2 hidden">
+      <section class="panel">
+        <div class="panel-title">
+          <span>Saling Pantau Squad</span>
+          <span id="squadSummaryTag" class="tag exp">3 Rekan Aktif</span>
+        </div>
+        <p class="panel-desc">Pantau status misi, streak, dan EXP harian rekan squad. Kirim dorongan semangat atau tantang duel langsung.</p>
+        <div id="squadMemberList" class="squad-list"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">
+          <span>Arena Duel Sesi</span>
+          <span id="duelRecordLabel" style="font-size:0.8rem; color:var(--accent-amber);">Menang: 0 • Kalah: 0</span>
+        </div>
+        <p class="panel-desc">Duel dihitung dari selisih EXP misi yang kamu kumpulkan vs rival selama durasi duel. Menang memberi Koin &amp; bonus EXP; seri atau kalah tidak menurunkan level.</p>
+        <div id="duelArenaContainer"></div>
+      </section>
+    </section>
+
+    <section id="tab-class" class="panel hidden">
+      <div class="panel-title">
+        <span>Class, Rank Guild &amp; Profil Karakter</span>
+        <button type="button" id="editProfileFromTabBtn" class="btn-secondary">✏️ Edit Data</button>
+      </div>
+      <p class="panel-desc">Awali perjalanan sebagai Novice hingga 3 sesi misi selesai, lalu Class menyesuaikan pola latihan dan Rank Guild naik dari H ke S.</p>
+      <div id="profileSummaryGrid" class="profile-grid"></div>
+      <div class="stat-bars">
+        <div class="mini-stat"><div class="label">EXP Kardio</div><div id="catExpCardio" class="val">0</div></div>
+        <div class="mini-stat"><div class="label">EXP Kekuatan</div><div id="catExpStrength" class="val">0</div></div>
+        <div class="mini-stat"><div class="label">EXP Mobilitas</div><div id="catExpMobility" class="val">0</div></div>
+        <div class="mini-stat"><div class="label">Best Streak</div><div id="statBestStreak" class="val">0 hari</div></div>
+      </div>
+      <div id="classGrid" class="class-grid"></div>
+      <div style="margin-top:16px;">
+        <div class="panel-title" style="font-size:0.95rem;">Tangga Rank Guild Petualang (H → S)</div>
+        <div id="rankLadderGrid" class="rank-ladder"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toastStack" class="toast-stack"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'LEVEL_UP_RPG_UNIFIED_V1';
+      const MAX_SHIELD_STOCK = 3;
+
+      const GUILD_RANKS = [
+        { rank: 'H', title: 'Rank H — Recruits', minLevel: 1, durationMult: 0.85, rewardMult: 1.0, expReqMult: 1.0 },
+        { rank: 'G', title: 'Rank G — Sprout', minLevel: 2, durationMult: 1.15, rewardMult: 1.25, expReqMult: 1.2 },
+        { rank: 'F', title: 'Rank F — Tracker', minLevel: 3, durationMult: 1.45, rewardMult: 1.55, expReqMult: 1.45 },
+        { rank: 'E', title: 'Rank E — Pathfinders', minLevel: 5, durationMult: 1.8, rewardMult: 1.9, expReqMult: 1.75 },
+        { rank: 'D', title: 'Rank D — Marauder', minLevel: 7, durationMult: 2.15, rewardMult: 2.35, expReqMult: 2.1 },
+        { rank: 'C', title: 'Rank C — Warden', minLevel: 9, durationMult: 2.5, rewardMult: 2.85, expReqMult: 2.5 },
+        { rank: 'B', title: 'Rank B — Vanguard', minLevel: 12, durationMult: 2.9, rewardMult: 3.45, expReqMult: 3.0 },
+        { rank: 'A', title: 'Rank A — Champion', minLevel: 15, durationMult: 3.35, rewardMult: 4.15, expReqMult: 3.6 },
+        { rank: 'S', title: 'Rank S — Guild Sovereign', minLevel: 18, durationMult: 3.85, rewardMult: 5.0, expReqMult: 4.35 }
+      ];
+
+      const ITEM_CATALOG = {
+        streak_shield: {
+          id: 'streak_shield',
+          name: 'Streak Shield',
+          icon: '🛡️',
+          desc: 'Aktifkan manual sebelum ganti hari: menyelamatkan streak & membatalkan potongan 50% EXP misi kemarin.',
+          buyPrice: 120,
+          sellPrice: 55,
+          usable: true,
+          maxStock: MAX_SHIELD_STOCK
+        },
+        xp_tonic: {
+          id: 'xp_tonic',
+          name: 'XP Tonic',
+          icon: '🧪',
+          desc: 'Menambah +45 EXP langsung ke bar level saat diaktifkan dari Tas.',
+          buyPrice: 90,
+          sellPrice: 40,
+          usable: true,
+          maxStock: 10
+        },
+        iron_crest: {
+          id: 'iron_crest',
+          name: 'Iron Habit Crest',
+          icon: '🏅',
+          desc: 'Lencana simbol ketahanan dari Mystery Box. Bisa disimpan atau dijual demi Koin di Tas.',
+          buyPrice: 150,
+          sellPrice: 75,
+          usable: false,
+          maxStock: 10
+        }
+      };
+
+      const CLASSES = [
+        { id: 'novice', name: 'Novice', bonusPct: 0, desc: 'Tahap awal sebelum 3 sesi misi selesai.', targetText: 'Kardio 25 mnt • Kekuatan 15 mnt • Mobilitas 10 mnt (dasar)' },
+        { id: 'scout', name: 'Assassin / Scout', bonusPct: 12, desc: 'Dominan di latihan Kardio (+12% EXP).', targetText: 'Kardio 25 mnt • Kekuatan 15 mnt • Mobilitas 10 mnt (dasar)' },
+        { id: 'warrior', name: 'Warrior', bonusPct: 12, desc: 'Dominan di latihan Kekuatan (+12% EXP).', targetText: 'Kardio 25 mnt • Kekuatan 20 mnt • Mobilitas 10 mnt (dasar)' },
+        { id: 'monk', name: 'Monk', bonusPct: 15, desc: 'Dominan di Mobilitas atau keseimbangan (+15% EXP).', targetText: 'Kardio 20 mnt • Kekuatan 15 mnt • Mobilitas 15 mnt (dasar)' }
+      ];
+
+      // Panduan gerakan per kategori misi agar pemain bisa membuka detail saat dibutuhkan
+      const MOVEMENT_GUIDES = {
+        cardio: {
+          title: 'Contoh Gerakan Kardio',
+          moves: 'Jogging di tempat / lari santai, brisk walk, jumping jacks, atau high knees bergantian.',
+          tip: 'Jaga napas tetap terkontrol dan turunkan intensitas jika mulai ngos-ngosan.'
+        },
+        strength: {
+          title: 'Contoh Gerakan Kekuatan / Core',
+          moves: 'Push-up (atau knee push-up), bodyweight squat, plank, glute bridge, atau lunges.',
+          tip: 'Fokus kontrol gerakan perlahan dan jaga postur punggung tetap lurus.'
+        },
+        mobility: {
+          title: 'Contoh Gerakan Mobilitas',
+          moves: 'Putar bahu & pinggul, cat-cow stretch, hip flexor stretch, hamstring stretch, dan neck roll.',
+          tip: 'Gerakkan sendi dengan lembut tanpa memaksa sendi yang terasa nyeri tajam.'
+        }
+      };
+
+      function createDefaultSquad() {
+        return [
+          {
+            id: 'sq-hana',
+            name: 'Hana',
+            className: 'Assassin / Scout',
+            level: 2,
+            streak: 4,
+            todayExp: 65,
+            questsDone: 1,
+            questsTotal: 3,
+            statusNote: 'Baru beres lari pagi, siap lanjut sesi siang.',
+            expPerDay: 85,
+            cheeredToday: false
+          },
+          {
+            id: 'sq-bima',
+            name: 'Bima',
+            className: 'Warrior',
+            level: 3,
+            streak: 6,
+            todayExp: 125,
+            questsDone: 2,
+            questsTotal: 3,
+            statusNote: 'Target core sudah aman, sisa mobilitas malam.',
+            expPerDay: 115,
+            cheeredToday: false
+          },
+          {
+            id: 'sq-nina',
+            name: 'Nina',
+            className: 'Monk',
+            level: 2,
+            streak: 2,
+            todayExp: 0,
+            questsDone: 0,
+            questsTotal: 3,
+            statusNote: 'Jadwal kerja padat hari ini, sedang atur ritme.',
+            expPerDay: 65,
+            cheeredToday: false
+          }
+        ];
+      }
+
+      function getGuildRank(level) {
+        let current = GUILD_RANKS[0];
+        for (let i = 0; i < GUILD_RANKS.length; i += 1) {
+          if (level >= GUILD_RANKS[i].minLevel) {
+            current = GUILD_RANKS[i];
+          }
+        }
+        return current;
+      }
+
+      function getTier(level) {
+        const g = getGuildRank(level);
+        return {
+          rank: g.rank,
+          title: g.title,
+          mult: g.durationMult,
+          rewardMult: g.rewardMult,
+          expReqMult: g.expReqMult
+        };
+      }
+
+      function expNeededForLevel(level) {
+        const tier = getTier(level);
+        return Math.round((140 + (level - 1) * 65) * tier.expReqMult);
+      }
+
+      function formatDurationClock(totalSec) {
+        const safeSec = Math.max(0, Math.floor(Number(totalSec) || 0));
+        const mins = Math.floor(safeSec / 60);
+        const secs = safeSec % 60;
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      function buildDailyQuests(classId, level) {
+        const tier = getTier(level);
+        const baseCardioMin = classId === 'monk' ? 20 : 25;
+        const baseStrengthMin = classId === 'warrior' ? 20 : 15;
+        const baseMobilityMin = classId === 'monk' ? 15 : 10;
+
+        const c = Math.max(5, Math.round(baseCardioMin * tier.mult));
+        const s = Math.max(5, Math.round(baseStrengthMin * tier.mult));
+        const m = Math.max(5, Math.round(baseMobilityMin * tier.mult));
+
+        return [
+          {
+            id: 'q-cardio',
+            title: `Kardio / Lari (${c} menit • Rank ${tier.rank})`,
+            category: 'cardio',
+            categoryLabel: 'Kardio',
+            baseExp: Math.round(65 * tier.rewardMult),
+            requiredSec: c * 60,
+            activeSec: 0,
+            done: false
+          },
+          {
+            id: 'q-strength',
+            title: `Kekuatan / Core (${s} menit • Rank ${tier.rank})`,
+            category: 'strength',
+            categoryLabel: 'Kekuatan',
+            baseExp: Math.round(60 * tier.rewardMult),
+            requiredSec: s * 60,
+            activeSec: 0,
+            done: false
+          },
+          {
+            id: 'q-mobility',
+            title: `Mobilitas (${m} menit • Rank ${tier.rank})`,
+            category: 'mobility',
+            categoryLabel: 'Mobilitas',
+            baseExp: Math.round(45 * tier.rewardMult),
+            requiredSec: m * 60,
+            activeSec: 0,
+            done: false
+          }
+        ];
+      }
+
+      function createSideQuest(dayNumber, activeWindow, level = 1) {
+        const wins = ['Pagi', 'Siang', 'Sore', 'Malam'];
+        const w = activeWindow && activeWindow !== 'auto' ? activeWindow : wins[(dayNumber - 1) % wins.length];
+        const tier = getTier(level);
+        const tpls = [
+          { title: 'Jeda Aktif Cepat', baseMin: 3 },
+          { title: 'Peregangan & Postur', baseMin: 2 },
+          { title: 'Micro-Burst Gerak', baseMin: 5 }
+        ];
+        const pick = tpls[(dayNumber - 1) % tpls.length];
+        const scaledMin = Math.max(2, Math.round(pick.baseMin * tier.mult));
+        return {
+          id: 'sq-' + dayNumber + '-' + Math.random().toString(36).slice(2, 6),
+          windowLabel: w,
+          title: `${pick.title} (${scaledMin} menit • Rank ${tier.rank})`,
+          rewardLabel: '1 Mystery Box',
+          requiredSec: scaledMin * 60,
+          activeSec: 0,
+          completed: false
+        };
+      }
+
+      function createInitialState() {
+        return {
+          onboarded: false,
+          dayNumber: 1,
+          profile: { name: 'Petualang', age: 25, weightKg: 68, heightCm: 170, activeWindow: 'auto' },
+          level: 1,
+          exp: 0,
+          todayExp: 0,
+          yesterdayExp: 0,
+          streak: 0,
+          bestStreak: 0,
+          shieldActiveToday: false,
+          coins: 60,
+          completedSessions: 0,
+          classId: 'novice',
+          categoryExp: { cardio: 0, strength: 0, mobility: 0 },
+          inventory: { streak_shield: 1, xp_tonic: 1, iron_crest: 0 },
+          mysteryBoxes: 1,
+          dailyQuests: buildDailyQuests('novice', 1),
+          activeSideQuest: createSideQuest(1, 'auto', 1),
+          squad: createDefaultSquad(),
+          activeDuel: null,
+          duelStats: { wins: 0, losses: 0, draws: 0 },
+          logs: [{ id: '1', type: 'info', time: 'Hari 1', text: 'Portal terbuka. Mulai perjalanan dari Rank H menuju Rank S.' }]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createInitialState();
+          const base = createInitialState();
+          const p = JSON.parse(raw);
+          return {
+            ...base,
+            ...p,
+            profile: { ...base.profile, ...(p.profile || {}) },
+            categoryExp: { ...base.categoryExp, ...(p.categoryExp || {}) },
+            inventory: { ...base.inventory, ...(p.inventory || {}) },
+            squad: Array.isArray(p.squad) && p.squad.length ? p.squad : createDefaultSquad(),
+            duelStats: { ...base.duelStats, ...(p.duelStats || {}) }
+          };
+        } catch (e) {
+          return createInitialState();
+        }
+      }
+
+      let state = loadState();
+      let portalTimer = null;
+      let openGuideIds = {};
+      let sessionTimer = {
+        questId: null,
+        targetType: 'daily',
+        running: false,
+        lastTickMs: 0
+      };
+      let timerLoopId = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function pushLog(type, text) {
+        state.logs.unshift({
+          id: Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+          type,
+          time: 'Hari ' + state.dayNumber,
+          text
+        });
+        if (state.logs.length > 35) state.logs.length = 35;
+      }
+
+      function showToast(msg, variant = 'info') {
+        const stack = document.getElementById('toastStack');
+        const el = document.createElement('div');
+        el.className = 'toast' + (variant === 'warn' ? ' warn' : variant === 'gold' ? ' gold' : '');
+        el.textContent = msg;
+        stack.appendChild(el);
+        setTimeout(() => el.remove(), 2700);
+      }
+
+      function getCurrentClassObj() {
+        return CLASSES.find(c => c.id === state.classId) || CLASSES[0];
+      }
+
+      function recomputeClass() {
+        if (state.completedSessions < 3) {
+          state.classId = 'novice';
+          return;
+        }
+        const { cardio, strength, mobility } = state.categoryExp;
+        state.classId =
+          cardio >= strength && cardio >= mobility
+            ? 'scout'
+            : strength >= cardio && strength >= mobility
+              ? 'warrior'
+              : 'monk';
+      }
+
+      function grantExp(rawExp, category) {
+        const cls = getCurrentClassObj();
+        const prevRank = getGuildRank(state.level);
+        const gained = Math.max(1, Math.round(rawExp * (1 + cls.bonusPct / 100)));
+        state.exp += gained;
+        state.todayExp += gained;
+        if (category && state.categoryExp[category] !== undefined) state.categoryExp[category] += gained;
+
+        while (state.exp >= expNeededForLevel(state.level)) {
+          state.exp -= expNeededForLevel(state.level);
+          state.level += 1;
+          showToast(`Naik ke Level ${state.level}!`, 'gold');
+        }
+
+        const nextRank = getGuildRank(state.level);
+        if (nextRank.rank !== prevRank.rank) {
+          state.dailyQuests = buildDailyQuests(state.classId, state.level);
+          state.activeSideQuest = createSideQuest(state.dayNumber, state.profile.activeWindow, state.level);
+          pushLog('loot', `Promosi Guild! Naik dari ${prevRank.title} ke ${nextRank.title} — durasi sesi & EXP ikut naik.`);
+          showToast(`Promosi ${nextRank.title}!`, 'gold');
+        }
+        return gained;
+      }
+
+      function getTargetSessionEntity() {
+        if (sessionTimer.targetType === 'side' && state.activeSideQuest && !state.activeSideQuest.completed) {
+          return { type: 'side', item: state.activeSideQuest };
+        }
+        if (sessionTimer.questId) {
+          const dq = state.dailyQuests.find(item => item.id === sessionTimer.questId && !item.done);
+          if (dq) return { type: 'daily', item: dq };
+        }
+        const firstUnfinished = state.dailyQuests.find(item => !item.done);
+        if (firstUnfinished) return { type: 'daily', item: firstUnfinished };
+        if (state.activeSideQuest && !state.activeSideQuest.completed) {
+          return { type: 'side', item: state.activeSideQuest };
+        }
+        return null;
+      }
+
+      function stopSessionTimer(showMsg) {
+        sessionTimer.running = false;
+        sessionTimer.lastTickMs = 0;
+        if (showMsg) showToast('Waktu sesi dijeda.');
+        saveState();
+        renderAll();
+      }
+
+      function startSessionTimer(questId, targetType = 'daily') {
+        if (targetType === 'side') {
+          const sq = state.activeSideQuest;
+          if (!sq || sq.completed) return;
+          sessionTimer.targetType = 'side';
+          sessionTimer.questId = sq.id;
+        } else {
+          const q = state.dailyQuests.find(item => item.id === questId);
+          if (!q || q.done) return;
+          sessionTimer.targetType = 'daily';
+          sessionTimer.questId = questId;
+        }
+        sessionTimer.running = true;
+        sessionTimer.lastTickMs = Date.now();
+        ensureTimerLoop();
+        showToast(targetType === 'side' ? 'Waktu sesi Side Quest berjalan.' : 'Waktu sesi misi berjalan.');
+        renderAll();
+      }
+
+      function tickActiveSession() {
+        if (!sessionTimer.running) return;
+        const target = getTargetSessionEntity();
+        if (!target || target.item.done || target.item.completed) {
+          stopSessionTimer(false);
+          return;
+        }
+
+        const q = target.item;
+        const req = q.requiredSec || (target.type === 'side' ? 180 : 900);
+        const now = Date.now();
+        const elapsedSec = sessionTimer.lastTickMs ? Math.min(2, (now - sessionTimer.lastTickMs) / 1000) : 0.25;
+        sessionTimer.lastTickMs = now;
+
+        q.activeSec = Math.min(req, Number(((q.activeSec || 0) + elapsedSec).toFixed(1)));
+        const pct = Math.min(100, Math.round(((q.activeSec || 0) / req) * 100));
+
+        if (target.type === 'daily') {
+          const meterText = document.getElementById('sessionMeter-' + q.id);
+          const meterBar = document.getElementById('sessionBar-' + q.id);
+          if (meterText) {
+            meterText.textContent = `Durasi sesi aktif: ${formatDurationClock(q.activeSec || 0)} / ${formatDurationClock(req)} (${pct}%)`;
+          }
+          if (meterBar) meterBar.style.width = pct + '%';
+        } else {
+          const sqMeter = document.getElementById('sideSessionMeter');
+          if (sqMeter) {
+            sqMeter.textContent = `Durasi sesi Side Quest: ${formatDurationClock(q.activeSec || 0)} / ${formatDurationClock(req)} (${pct}%)`;
+          }
+        }
+
+        const liveSecEl = document.getElementById('sessionLiveSec');
+        if (liveSecEl) {
+          liveSecEl.textContent = `${formatDurationClock(q.activeSec || 0)} / ${formatDurationClock(req)}`;
+        }
+
+        if ((q.activeSec || 0) >= req) {
+          stopSessionTimer(false);
+          saveState();
+          renderAll();
+          showToast(
+            target.type === 'side'
+              ? 'Durasi sesi Side Quest tercapai! Tombol Klaim terbuka.'
+              : 'Durasi sesi misi tercapai! Tombol Selesaikan terbuka.',
+            'gold'
+          );
+          return;
+        }
+
+        saveState();
+      }
+
+      function fastForwardFiveMin() {
+        const current = getTargetSessionEntity();
+        if (!current) return;
+        const q = current.item;
+        const req = q.requiredSec || 900;
+        q.activeSec = Math.min(req, (q.activeSec || 0) + 300);
+        pushLog('info', `Simulasi percepatan +5 menit pada "${q.title}".`);
+        if ((q.activeSec || 0) >= req) {
+          stopSessionTimer(false);
+          showToast('Durasi sesi penuh tercapai! Tombol selesai kini terbuka.', 'gold');
+        } else {
+          showToast('Sesi maju +5 menit');
+        }
+        saveState();
+        renderAll();
+      }
+
+      function ensureTimerLoop() {
+        if (timerLoopId) return;
+        timerLoopId = setInterval(tickActiveSession, 250);
+      }
+
+      function completeDailyQuest(id) {
+        const q = state.dailyQuests.find(x => x.id === id);
+        if (!q || q.done) return;
+        const req = q.requiredSec || 900;
+        const cur = q.activeSec || 0;
+        if (cur < req) {
+          showToast(`Sisa waktu sesi ${formatDurationClock(req - cur)} lagi untuk menyelesaikan misi ini.`, 'warn');
+          return;
+        }
+        if (sessionTimer.questId === id) {
+          stopSessionTimer(false);
+        }
+        q.done = true;
+        state.completedSessions += 1;
+        recomputeClass();
+        const g = grantExp(q.baseExp, q.category);
+        if (state.streak === 0) state.streak = 1;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+        pushLog('info', `Misi "${q.title}" selesai setelah sesi ${formatDurationClock(cur)} (+${g} EXP).`);
+        showToast(`+${g} EXP`);
+        saveState();
+        renderAll();
+      }
+
+      function completeSideQuest() {
+        const sq = state.activeSideQuest;
+        if (!sq || sq.completed) return;
+        const req = sq.requiredSec || 180;
+        const cur = sq.activeSec || 0;
+        if (cur < req) {
+          showToast(`Sisa waktu sesi ${formatDurationClock(req - cur)} lagi untuk klaim Side Quest.`, 'warn');
+          return;
+        }
+        if (sessionTimer.targetType === 'side' && sessionTimer.questId === sq.id) {
+          stopSessionTimer(false);
+        }
+        sq.completed = true;
+        state.mysteryBoxes += 1;
+        pushLog('loot', `Side Quest tuntas (sesi ${formatDurationClock(cur)}) -> +1 Mystery Box.`);
+        showToast('+1 Mystery Box!', 'gold');
+        saveState();
+        renderAll();
+      }
+
+      function openMysteryBox() {
+        if (state.mysteryBoxes <= 0) return;
+        state.mysteryBoxes -= 1;
+        const r = Math.random();
+        let text = '';
+        if (r < 0.3) {
+          if (state.inventory.streak_shield < MAX_SHIELD_STOCK) {
+            state.inventory.streak_shield += 1;
+            text = 'Streak Shield (+1 ke Tas)';
+          } else {
+            state.coins += 65;
+            text = 'Stok Shield penuh (maks 3) -> +65 Koin';
+          }
+        } else if (r < 0.6) {
+          state.inventory.xp_tonic += 1;
+          text = 'XP Tonic (+1 ke Tas)';
+        } else if (r < 0.88) {
+          const c = 45 + Math.floor(Math.random() * 45);
+          state.coins += c;
+          text = `+${c} Koin`;
+        } else {
+          state.inventory.iron_crest += 1;
+          text = 'Iron Habit Crest (+1 ke Tas)';
+        }
+        pushLog('loot', `Mystery Box dibuka: ${text}.`);
+        showToast(text, 'gold');
+        saveState();
+        renderAll();
+      }
+
+      function useInventoryItem(itemId) {
+        if ((state.inventory[itemId] || 0) <= 0) return;
+        if (itemId === 'streak_shield') {
+          if (state.shieldActiveToday) return;
+          state.inventory.streak_shield -= 1;
+          state.shieldActiveToday = true;
+          pushLog('shield', 'Streak Shield diaktifkan manual dari Tas.');
+          showToast('Streak Shield aktif!');
+        } else if (itemId === 'xp_tonic') {
+          state.inventory.xp_tonic -= 1;
+          state.exp += 45;
+          while (state.exp >= expNeededForLevel(state.level)) {
+            state.exp -= expNeededForLevel(state.level);
+            state.level += 1;
+          }
+          pushLog('info', 'XP Tonic digunakan (+45 EXP).');
+          showToast('+45 EXP dari XP Tonic');
+        }
+        saveState();
+        renderAll();
+      }
+
+      function sellInventoryItem(itemId) {
+        const meta = ITEM_CATALOG[itemId];
+        if (!meta || (state.inventory[itemId] || 0) <= 0) return;
+        state.inventory[itemId] -= 1;
+        state.coins += meta.sellPrice;
+        pushLog('loot', `Menjual ${meta.name} (+${meta.sellPrice} Koin).`);
+        showToast(`+${meta.sellPrice} Koin`, 'gold');
+        saveState();
+        renderAll();
+      }
+
+      function buyShopItem(itemId) {
+        const meta = ITEM_CATALOG[itemId];
+        const qty = state.inventory[itemId] || 0;
+        if (!meta || qty >= meta.maxStock || state.coins < meta.buyPrice) return;
+        state.coins -= meta.buyPrice;
+        state.inventory[itemId] = qty + 1;
+        pushLog('info', `Membeli ${meta.name} di Toko (-${meta.buyPrice} Koin).`);
+        showToast(`Membeli ${meta.name}`);
+        saveState();
+        renderAll();
+      }
+
+      function cheerSquadMember(memberId) {
+        const m = state.squad.find(x => x.id === memberId);
+        if (!m || m.cheeredToday) return;
+        m.cheeredToday = true;
+        pushLog('info', `Mengirim dorongan semangat ke ${m.name} di Squad.`);
+        showToast(`Semangat terkirim ke ${m.name}!`);
+        saveState();
+        renderAll();
+      }
+
+      function startDuelWith(memberId) {
+        const rival = state.squad.find(x => x.id === memberId);
+        if (!rival) return;
+        if (state.activeDuel && !state.activeDuel.resolved) {
+          showToast('Selesaikan duel yang sedang berjalan dulu.', 'warn');
+          return;
+        }
+        state.activeDuel = {
+          rivalId: rival.id,
+          rivalName: rival.name,
+          rivalClass: rival.className,
+          startPlayerTodayExp: state.todayExp,
+          rivalScore: 0,
+          targetScore: Math.max(60, rival.expPerDay || 80),
+          rewardCoins: 60,
+          rewardExp: 35,
+          resolved: false
+        };
+        pushLog('loot', `Duel dimulai melawan ${rival.name} (Target EXP sesi: ${state.activeDuel.targetScore}).`);
+        showToast(`Duel vs ${rival.name} dimulai!`, 'gold');
+        saveState();
+        renderAll();
+        switchTab('squad');
+      }
+
+      function resolveActiveDuel(forceByDayEnd) {
+        const d = state.activeDuel;
+        if (!d || d.resolved) return;
+        const playerDuelExp = Math.max(0, state.todayExp - d.startPlayerTodayExp);
+        const rivalScore = d.rivalScore;
+        d.resolved = true;
+
+        if (playerDuelExp > rivalScore) {
+          state.duelStats.wins += 1;
+          state.coins += d.rewardCoins;
+          state.exp += d.rewardExp;
+          while (state.exp >= expNeededForLevel(state.level)) {
+            state.exp -= expNeededForLevel(state.level);
+            state.level += 1;
+          }
+          pushLog('loot', `Menang duel vs ${d.rivalName} (${playerDuelExp} vs ${rivalScore} EXP)! +${d.rewardCoins} Koin & +${d.rewardExp} EXP.`);
+          showToast(`Menang Duel vs ${d.rivalName}! +${d.rewardCoins} Koin`, 'gold');
+        } else if (playerDuelExp === rivalScore) {
+          state.duelStats.draws += 1;
+          state.coins += 20;
+          pushLog('info', `Duel vs ${d.rivalName} seri (${playerDuelExp} vs ${rivalScore} EXP). +20 Koin sportif.`);
+          showToast(`Duel vs ${d.rivalName} seri (+20 Koin)`);
+        } else {
+          state.duelStats.losses += 1;
+          const rivalMember = state.squad.find(x => x.id === d.rivalId);
+          if (rivalMember) rivalMember.streak += 1;
+          pushLog('penalty', `Kalah duel vs ${d.rivalName} (${playerDuelExp} vs ${rivalScore} EXP). Streak ${d.rivalName} naik!`);
+          showToast(`Kalah duel vs ${d.rivalName}`, 'warn');
+        }
+
+        if (!forceByDayEnd) {
+          saveState();
+          renderAll();
+        }
+      }
+
+      function advanceSquadForNewDay() {
+        state.squad.forEach(m => {
+          m.cheeredToday = false;
+          const hitTarget = Math.random() < 0.78;
+          if (hitTarget) {
+            m.streak += 1;
+            m.questsDone = 3;
+            m.todayExp = m.expPerDay || 80;
+            if (Math.random() < 0.35) m.level += 1;
+            m.statusNote = `Menyelesaikan misi Hari ${state.dayNumber} (Streak ${m.streak}).`;
+          } else {
+            m.streak = 0;
+            m.questsDone = 1;
+            m.todayExp = 45;
+            m.statusNote = `Sempat telat kemarin, streak reset ke 0—lagi bangkit.`;
+          }
+        });
+      }
+
+      function simulateNextDay() {
+        if (state.activeDuel && !state.activeDuel.resolved) {
+          resolveActiveDuel(true);
+        }
+        state.activeDuel = null;
+
+        const anyDone = state.dailyQuests.some(q => q.done);
+        const yExp = state.todayExp;
+        if (anyDone) {
+          state.streak += 1;
+          if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+          pushLog('info', `Hari ${state.dayNumber} aman (EXP hari ini: ${yExp}). Streak: ${state.streak}.`);
+        } else if (state.shieldActiveToday) {
+          pushLog('shield', `Hari ${state.dayNumber} terlewat tetapi dilindungi Streak Shield (Streak & 50% EXP misi kemarin aman).`);
+        } else {
+          const pen = Math.floor(yExp * 0.5);
+          state.streak = 0;
+          state.exp = Math.max(0, state.exp - pen);
+          pushLog('penalty', `Hari ${state.dayNumber} bolong tanpa Shield! Streak ke-0 & -${pen} EXP (50% dari ${yExp} EXP misi kemarin).`);
+          showToast(`Streak 0 • -${pen} EXP`, 'warn');
+        }
+        state.yesterdayExp = yExp;
+        state.todayExp = 0;
+        state.shieldActiveToday = false;
+        state.dayNumber += 1;
+        sessionTimer.questId = null;
+        sessionTimer.running = false;
+        advanceSquadForNewDay();
+        state.dailyQuests = buildDailyQuests(state.classId, state.level);
+        state.activeSideQuest = createSideQuest(state.dayNumber, state.profile.activeWindow, state.level);
+        saveState();
+        renderAll();
+      }
+
+      function triggerBonusSideQuest() {
+        state.activeSideQuest = createSideQuest(state.dayNumber + 1, state.profile.activeWindow, state.level);
+        pushLog('loot', 'Side Quest bonus darurat muncul.');
+        showToast('Side Quest bonus muncul!');
+        saveState();
+        renderAll();
+      }
+
+      function openSetupModal(isEdit) {
+        document.getElementById('inputName').value = state.profile.name;
+        document.getElementById('inputAge').value = state.profile.age;
+        document.getElementById('inputWeight').value = state.profile.weightKg;
+        document.getElementById('inputHeight').value = state.profile.heightCm;
+        document.getElementById('inputActiveWindow').value = state.profile.activeWindow;
+        document.getElementById('cancelSetupBtn').classList.toggle('hidden', !isEdit);
+        document.getElementById('setupModal').classList.remove('hidden');
+      }
+
+      function closeSetupModal() {
+        document.getElementById('setupModal').classList.add('hidden');
+      }
+
+      function finishPortal() {
+        if (portalTimer) {
+          clearTimeout(portalTimer);
+          portalTimer = null;
+        }
+        document.getElementById('portalOverlay').classList.add('hidden');
+        renderAll();
+      }
+
+      function playPortalThenEnter(showPortal) {
+        closeSetupModal();
+        if (!showPortal) {
+          renderAll();
+          return;
+        }
+        document.getElementById('portalOverlay').classList.remove('hidden');
+        if (portalTimer) clearTimeout(portalTimer);
+        portalTimer = setTimeout(finishPortal, 1650);
+      }
+
+      function switchTab(tab) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        ['quests', 'inventory', 'shop', 'squad', 'class'].forEach(t => {
+          document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        });
+      }
+
+      function esc(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function renderAll() {
+        const cls = getCurrentClassObj();
+        const tier = getTier(state.level);
+        const need = expNeededForLevel(state.level);
+        const anyDone = state.dailyQuests.some(q => q.done);
+        const estPenalty = Math.floor(state.todayExp * 0.5);
+
+        document.getElementById('headerClassBadge').textContent = `${cls.name} • Rank ${tier.rank}`;
+        document.getElementById('headerPlayerName').textContent = `• ${state.profile.name}`;
+        document.getElementById('hudStreak').textContent = state.streak;
+        document.getElementById('hudBestStreak').textContent = state.bestStreak;
+        document.getElementById('hudCoins').textContent = state.coins;
+        document.getElementById('hudShieldChip').classList.toggle('shield-active', state.shieldActiveToday);
+        document.getElementById('hudShieldStatus').textContent = state.shieldActiveToday ? 'Aktif' : 'Nonaktif';
+
+        const banner = document.getElementById('stakesBanner');
+        const stakesMsg = document.getElementById('stakesMessage');
+        const estPenEl = document.getElementById('estPenaltyText');
+        if (anyDone) {
+          banner.className = 'stakes-strip stakes-safe';
+          stakesMsg.innerHTML = 'Status Hari Ini: <strong>Minimal 1 misi selesai</strong> — Streak aman &amp; EXP misi hari ini siap dicatat.';
+        } else if (state.shieldActiveToday) {
+          banner.className = 'stakes-strip stakes-safe';
+          stakesMsg.innerHTML = 'Status Hari Ini: <strong>Streak Shield Aktif</strong> — Streak &amp; 50% EXP misi kemarin terlindungi jika hari terlewat.';
+        } else {
+          banner.className = 'stakes-strip';
+          stakesMsg.innerHTML = 'Aturan Bertahan: Bolong 1 hari tanpa Shield aktif = <strong>Streak ke-0</strong> &amp; <strong>50% EXP misi kemarin hangus</strong> (Level tidak turun).';
+        }
+        estPenEl.innerHTML = `Potongan 50% EXP jika bolong tanpa Shield: <strong>${estPenalty} EXP</strong>`;
+
+        document.getElementById('hudLevel').textContent = state.level;
+        document.getElementById('hudTierName').textContent = `${tier.title} (H → S)`;
+        document.getElementById('hudExp').textContent = state.exp;
+        document.getElementById('hudNextExp').textContent = need;
+        document.getElementById('expBarFill').style.width = Math.min(100, Math.round((state.exp / need) * 100)) + '%';
+        document.getElementById('hudTodayExp').textContent = state.todayExp;
+        document.getElementById('hudYesterdayExp').textContent = state.yesterdayExp;
+        document.getElementById('hudSessions').textContent = state.completedSessions;
+        document.getElementById('hudClassBonus').textContent = `+${cls.bonusPct}%`;
+
+        const activeEntity = getTargetSessionEntity();
+        const activeQuest = activeEntity ? activeEntity.item : state.dailyQuests[0];
+        const activeLabel = !activeEntity
+          ? '-'
+          : activeEntity.type === 'side'
+            ? `Side Quest (${activeQuest.windowLabel})`
+            : activeQuest.categoryLabel;
+
+        const reqSec = activeQuest ? (activeQuest.requiredSec || 900) : 900;
+        const curSec = activeQuest ? Math.floor(activeQuest.activeSec || 0) : 0;
+
+        const trackerBox = document.getElementById('motionTrackerPanel');
+        trackerBox.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong style="font-size:0.88rem; color:var(--accent-cyan);">⏱️ Kontrol Waktu Sesi Aktif</strong>
+            <span class="tag exp">Rank ${esc(tier.rank)} • Durasi x${tier.mult.toFixed(2)} • EXP x${tier.rewardMult.toFixed(2)}</span>
+          </div>
+          <p class="item-desc" style="margin-top:4px;">
+            Fokus: <strong>${esc(activeLabel)}</strong> (${esc(tier.title)}). Durasi sesi otomatis sama dengan menit misi (${Math.round(reqSec / 60)} menit) &amp; makin meningkat seiring naik rank H → S.
+          </p>
+          <div class="motion-readout-grid">
+            <div class="motion-cell">
+              <div class="mk">Progres Sesi</div>
+              <div id="sessionLiveSec" class="mv">${formatDurationClock(curSec)} / ${formatDurationClock(reqSec)}</div>
+            </div>
+            <div class="motion-cell">
+              <div class="mk">Target EXP / Lv</div>
+              <div class="mv">${need} EXP</div>
+            </div>
+            <div class="motion-cell">
+              <div class="mk">Status Timer</div>
+              <div class="mv">${sessionTimer.running ? 'Berjalan' : 'Jeda / Siap'}</div>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+            <button type="button" id="ffFiveMinBtn" class="btn-amber">⏩ +5 Menit (Uji)</button>
+          </div>
+        `;
+        document.getElementById('ffFiveMinBtn').addEventListener('click', fastForwardFiveMin);
+
+        const doneCount = state.dailyQuests.filter(q => q.done).length;
+        document.getElementById('dailyProgressLabel').textContent = `${doneCount}/${state.dailyQuests.length}`;
+
+        const qList = document.getElementById('dailyQuestList');
+        qList.innerHTML = '';
+        state.dailyQuests.forEach(q => {
+          const card = document.createElement('div');
+          card.className = 'quest-card' + (q.done ? ' done' : '');
+          const req = q.requiredSec || 900;
+          const cur = q.activeSec || 0;
+          const pct = Math.min(100, Math.round((cur / req) * 100));
+          const isRunningThis = sessionTimer.running && sessionTimer.targetType === 'daily' && sessionTimer.questId === q.id;
+          const readyToClaim = cur >= req;
+          const guide = MOVEMENT_GUIDES[q.category];
+          const isGuideOpen = Boolean(openGuideIds[q.id]);
+
+          card.innerHTML = `
+            <div style="flex:1; min-width:200px;">
+              <div style="font-weight:800; font-size:0.92rem;">${esc(q.title)}</div>
+              <div class="quest-meta">
+                <span class="tag cat">${esc(q.categoryLabel)}</span>
+                <span class="tag exp">+${q.baseExp} EXP dasar</span>
+                <span class="tag">${Math.round(req / 60)} menit sesi</span>
+                ${q.done ? '<span class="tag ok">Selesai</span>' : ''}
+              </div>
+              ${!q.done ? `
+                <div class="quest-motion-meter">
+                  <div id="sessionMeter-${q.id}">Durasi sesi aktif: ${formatDurationClock(cur)} / ${formatDurationClock(req)} (${pct}%)</div>
+                  <div class="quest-motion-bar"><div id="sessionBar-${q.id}" class="quest-motion-fill" style="width:${pct}%;"></div></div>
+                </div>
+              ` : ''}
+              ${guide && isGuideOpen ? `
+                <div class="quest-guide-box">
+                  <div><strong>${esc(guide.title)}:</strong> ${esc(guide.moves)}</div>
+                  <div style="color:var(--text-muted); margin-top:3px;">Tips: ${esc(guide.tip)}</div>
+                </div>
+              ` : ''}
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+          `;
+          const btnWrap = card.querySelector('div:last-child');
+          if (guide) {
+            const guideBtn = document.createElement('button');
+            guideBtn.type = 'button';
+            guideBtn.className = 'btn-secondary';
+            guideBtn.textContent = isGuideOpen ? 'Tutup Gerakan' : 'Gerakan';
+            guideBtn.addEventListener('click', () => {
+              openGuideIds[q.id] = !openGuideIds[q.id];
+              renderAll();
+            });
+            btnWrap.appendChild(guideBtn);
+          }
+          if (!q.done) {
+            const runBtn = document.createElement('button');
+            runBtn.type = 'button';
+            runBtn.className = 'btn-secondary';
+            runBtn.textContent = isRunningThis ? 'Jeda Sesi' : 'Mulai Sesi';
+            runBtn.disabled = readyToClaim;
+            runBtn.addEventListener('click', () => {
+              if (isRunningThis) stopSessionTimer(true);
+              else startSessionTimer(q.id, 'daily');
+            });
+
+            const doneBtn = document.createElement('button');
+            doneBtn.type = 'button';
+            doneBtn.className = 'btn-primary';
+            doneBtn.textContent = readyToClaim ? 'Selesaikan' : `Sisa ${formatDurationClock(req - cur)}`;
+            doneBtn.disabled = !readyToClaim;
+            doneBtn.addEventListener('click', () => completeDailyQuest(q.id));
+
+            btnWrap.appendChild(runBtn);
+            btnWrap.appendChild(doneBtn);
+          } else {
+            const okBtn = document.createElement('button');
+            okBtn.type = 'button';
+            okBtn.className = 'btn-secondary';
+            okBtn.textContent = 'Tuntas ✓';
+            okBtn.disabled = true;
+            btnWrap.appendChild(okBtn);
+          }
+          qList.appendChild(card);
+        });
+
+        const sq = state.activeSideQuest;
+        const winRow = document.getElementById('windowPills');
+        winRow.innerHTML = '';
+        ['Pagi', 'Siang', 'Sore', 'Malam'].forEach(w => {
+          const p = document.createElement('span');
+          p.className = 'window-pill' + (sq && sq.windowLabel === w ? ' active-window' : '');
+          p.textContent = w;
+          winRow.appendChild(p);
+        });
+
+        const sqReq = sq ? (sq.requiredSec || 180) : 180;
+        const sqCur = sq ? (sq.activeSec || 0) : 0;
+        const sqPct = Math.min(100, Math.round((sqCur / sqReq) * 100));
+        const sqTracking = Boolean(sq && sessionTimer.running && sessionTimer.targetType === 'side' && sessionTimer.questId === sq.id);
+        const sqReady = Boolean(sq && !sq.completed && sqCur >= sqReq);
+
+        document.getElementById('sideQuestContainer').innerHTML = sq ? `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span class="tag cat">Jendela ${esc(sq.windowLabel)}</span>
+            <span style="font-size:0.78rem; color:#fde68a; font-weight:700;">Hadiah: ${esc(sq.rewardLabel)}</span>
+          </div>
+          <div style="font-weight:800; font-size:0.95rem; margin-top:8px;">${esc(sq.title)}</div>
+          <div id="sideSessionMeter" style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">
+            Durasi sesi Side Quest: ${formatDurationClock(sqCur)} / ${formatDurationClock(sqReq)} (${sqPct}%)
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+            ${!sq.completed ? `<button type="button" id="sqTrackBtn" class="btn-secondary" ${sqReady ? 'disabled' : ''}>${sqTracking ? 'Jeda Sesi' : 'Mulai Sesi'}</button>` : ''}
+            <button type="button" id="sqClaimBtn" class="btn-primary" ${sq.completed || !sqReady ? 'disabled' : ''}>
+              ${sq.completed ? 'Sudah Diklaim ✓' : sqReady ? 'Klaim Mystery Box' : `Sisa ${formatDurationClock(sqReq - sqCur)}`}
+            </button>
+          </div>
+        ` : '';
+
+        const sqTrackBtn = document.getElementById('sqTrackBtn');
+        if (sqTrackBtn) {
+          sqTrackBtn.addEventListener('click', () => {
+            if (sqTracking) stopSessionTimer(true);
+            else startSessionTimer(sq.id, 'side');
+          });
+        }
+        const sqClaimBtn = document.getElementById('sqClaimBtn');
+        if (sqClaimBtn) sqClaimBtn.addEventListener('click', completeSideQuest);
+
+        const mbArea = document.getElementById('mysteryBoxArea');
+        mbArea.innerHTML = '';
+        if (state.mysteryBoxes > 0) {
+          mbArea.innerHTML = `
+            <div class="mystery-box-card">
+              <div>
+                <div style="font-weight:800; color:#fde68a;">🎁 Mystery Box (${state.mysteryBoxes})</div>
+                <div style="font-size:0.78rem; color:var(--text-muted);">Buka untuk dapat Shield, XP Tonic, Crest, atau Koin.</div>
+              </div>
+              <button type="button" id="openBoxBtn" class="btn-amber">Buka Box</button>
+            </div>
+          `;
+          document.getElementById('openBoxBtn').addEventListener('click', openMysteryBox);
+        }
+
+        const totalInv = Object.values(state.inventory).reduce((a, b) => a + (b || 0), 0);
+        const invBadge = document.getElementById('invBadge');
+        invBadge.textContent = totalInv;
+        invBadge.classList.toggle('hidden', totalInv <= 0);
+
+        const invGrid = document.getElementById('inventoryGrid');
+        invGrid.innerHTML = '';
+        Object.keys(ITEM_CATALOG).forEach(k => {
+          const m = ITEM_CATALOG[k];
+          const qty = state.inventory[k] || 0;
+          const card = document.createElement('div');
+          card.className = 'item-card';
+          card.innerHTML = `
+            <div>
+              <div class="item-top">
+                <div style="font-weight:800;">${m.icon} ${m.name}</div>
+                <span class="item-qty">x${qty}</span>
+              </div>
+              <p class="item-desc">${m.desc}</p>
+            </div>
+            <div class="item-actions"></div>
+          `;
+          const act = card.querySelector('.item-actions');
+          if (m.usable) {
+            const uBtn = document.createElement('button');
+            uBtn.type = 'button';
+            uBtn.className = 'btn-primary';
+            uBtn.textContent = k === 'streak_shield' && state.shieldActiveToday ? 'Aktif Hari Ini' : 'Pakai';
+            uBtn.disabled = qty <= 0 || (k === 'streak_shield' && state.shieldActiveToday);
+            uBtn.addEventListener('click', () => useInventoryItem(k));
+            act.appendChild(uBtn);
+          }
+          const sBtn = document.createElement('button');
+          sBtn.type = 'button';
+          sBtn.className = 'btn-secondary';
+          sBtn.textContent = `Jual (+${m.sellPrice} 🪙)`;
+          sBtn.disabled = qty <= 0;
+          sBtn.addEventListener('click', () => sellInventoryItem(k));
+          act.appendChild(sBtn);
+          invGrid.appendChild(card);
+        });
+
+        document.getElementById('shopCoinBalance').textContent = state.coins;
+        const shopGrid = document.getElementById('shopGrid');
+        shopGrid.innerHTML = '';
+        Object.keys(ITEM_CATALOG).forEach(k => {
+          const m = ITEM_CATALOG[k];
+          const qty = state.inventory[k] || 0;
+          const full = qty >= m.maxStock;
+          const card = document.createElement('div');
+          card.className = 'item-card';
+          card.innerHTML = `
+            <div>
+              <div class="item-top">
+                <div style="font-weight:800;">${m.icon} ${m.name}</div>
+                <span class="item-qty">Tas: ${qty}/${m.maxStock}</span>
+              </div>
+              <p class="item-desc">${m.desc}</p>
+            </div>
+            <div class="item-actions"></div>
+          `;
+          const bBtn = document.createElement('button');
+          bBtn.type = 'button';
+          bBtn.className = 'btn-amber';
+          bBtn.textContent = full ? 'Stok Tas Penuh' : `Beli (${m.buyPrice} 🪙)`;
+          bBtn.disabled = full || state.coins < m.buyPrice;
+          bBtn.addEventListener('click', () => buyShopItem(k));
+          card.querySelector('.item-actions').appendChild(bBtn);
+          shopGrid.appendChild(card);
+        });
+
+        const activeCount = state.squad.filter(m => m.questsDone > 0).length;
+        document.getElementById('squadSummaryTag').textContent = `${activeCount}/${state.squad.length} Aktif Hari Ini`;
+        document.getElementById('duelBadge').textContent = `${state.duelStats.wins}W`;
+        document.getElementById('duelRecordLabel').textContent = `Menang: ${state.duelStats.wins} • Kalah: ${state.duelStats.losses}`;
+
+        const squadListEl = document.getElementById('squadMemberList');
+        squadListEl.innerHTML = '';
+        state.squad.forEach(m => {
+          const isRival = state.activeDuel && !state.activeDuel.resolved && state.activeDuel.rivalId === m.id;
+          const mCard = document.createElement('div');
+          mCard.className = 'squad-member-card' + (isRival ? ' rival-focus' : '');
+          mCard.innerHTML = `
+            <div style="flex:1; min-width:190px;">
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                <strong style="font-size:0.94rem;">${esc(m.name)}</strong>
+                <span class="tag cat">${esc(m.className)}</span>
+                <span class="tag">Lv.${m.level}</span>
+                <span class="tag exp">🔥 ${m.streak}d</span>
+              </div>
+              <div class="quest-meta">
+                <span class="tag ${m.questsDone >= 3 ? 'ok' : ''}">Misi: ${m.questsDone}/${m.questsTotal}</span>
+                <span class="tag">EXP Hari Ini: ${m.todayExp}</span>
+              </div>
+              <div style="font-size:0.78rem; color:var(--text-muted); margin-top:6px;">${esc(m.statusNote)}</div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+          `;
+          const btns = mCard.querySelector('div:last-child');
+          const cheerBtn = document.createElement('button');
+          cheerBtn.type = 'button';
+          cheerBtn.className = 'btn-secondary';
+          cheerBtn.textContent = m.cheeredToday ? 'Tersemangati ✓' : '👏 Semangati';
+          cheerBtn.disabled = m.cheeredToday;
+          cheerBtn.addEventListener('click', () => cheerSquadMember(m.id));
+
+          const duelBtn = document.createElement('button');
+          duelBtn.type = 'button';
+          duelBtn.className = 'btn-purple';
+          duelBtn.textContent = isRival ? 'Sedang Duel' : '⚔️ Duel';
+          duelBtn.disabled = Boolean(state.activeDuel && !state.activeDuel.resolved);
+          duelBtn.addEventListener('click', () => startDuelWith(m.id));
+
+          btns.appendChild(cheerBtn);
+          btns.appendChild(duelBtn);
+          squadListEl.appendChild(mCard);
+        });
+
+        const duelArenaEl = document.getElementById('duelArenaContainer');
+        if (state.activeDuel && !state.activeDuel.resolved) {
+          const d = state.activeDuel;
+          const myDuelExp = Math.max(0, state.todayExp - d.startPlayerTodayExp);
+          duelArenaEl.innerHTML = `
+            <div class="duel-arena-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <span class="tag cat">DUEL AKTIF</span>
+                <span style="font-size:0.78rem; color:#fde68a; font-weight:700;">Hadiah: +${d.rewardCoins} 🪙 &amp; +${d.rewardExp} EXP</span>
+              </div>
+              <div style="font-weight:800; font-size:0.96rem; margin-top:8px;">
+                ${esc(state.profile.name)} vs ${esc(d.rivalName)} (${esc(d.rivalClass)})
+              </div>
+              <p class="item-desc">Selesaikan Misi Harian Utama untuk menaikkan EXP duelmu, lalu tuntaskan duel kapan saja atau saat ganti hari.</p>
+              <div class="duel-scoreboard">
+                <div class="duel-side">
+                  <div style="font-size:0.75rem; color:var(--text-muted);">${esc(state.profile.name)}</div>
+                  <div class="duel-score-num">${myDuelExp} EXP</div>
+                </div>
+                <div class="duel-vs">VS</div>
+                <div class="duel-side">
+                  <div style="font-size:0.75rem; color:var(--text-muted);">${esc(d.rivalName)}</div>
+                  <div class="duel-score-num" style="color:#e9d5ff;">${d.rivalScore} EXP</div>
+                </div>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+                <button type="button" id="tickRivalBtn" class="btn-secondary">⚡ Simulasi Gerak Rival (+25 EXP)</button>
+                <button type="button" id="finishDuelBtn" class="btn-amber">🏁 Tuntaskan Duel Sekarang</button>
+              </div>
+            </div>
+          `;
+          document.getElementById('tickRivalBtn').addEventListener('click', () => {
+            d.rivalScore += 25;
+            pushLog('info', `${d.rivalName} menambah +25 EXP dalam duel.`);
+            saveState();
+            renderAll();
+          });
+          document.getElementById('finishDuelBtn').addEventListener('click', () => resolveActiveDuel(false));
+        } else {
+          duelArenaEl.innerHTML = `
+            <div class="side-quest-box">
+              <div style="font-weight:800; color:#e9d5ff; margin-bottom:4px;">Belum Ada Duel Aktif</div>
+              <p class="item-desc">Pilih tombol <strong>⚔️ Duel</strong> pada salah satu anggota Squad di sebelah kiri untuk memulai adu EXP misi.</p>
+            </div>
+          `;
+        }
+
+        document.getElementById('profileSummaryGrid').innerHTML = `
+          <div class="profile-box"><div class="k">Nama</div><div class="v">${esc(state.profile.name)}</div></div>
+          <div class="profile-box"><div class="k">Umur</div><div class="v">${state.profile.age} thn</div></div>
+          <div class="profile-box"><div class="k">Berat Badan</div><div class="v">${state.profile.weightKg} kg</div></div>
+          <div class="profile-box"><div class="k">Tinggi Badan</div><div class="v">${state.profile.heightCm} cm</div></div>
+          <div class="profile-box"><div class="k">Waktu Aktif</div><div class="v">${state.profile.activeWindow === 'auto' ? 'Otomatis' : state.profile.activeWindow}</div></div>
+        `;
+        document.getElementById('catExpCardio').textContent = state.categoryExp.cardio;
+        document.getElementById('catExpStrength').textContent = state.categoryExp.strength;
+        document.getElementById('catExpMobility').textContent = state.categoryExp.mobility;
+        document.getElementById('statBestStreak').textContent = `${state.bestStreak} hari`;
+
+        const cGrid = document.getElementById('classGrid');
+        cGrid.innerHTML = '';
+        CLASSES.forEach(c => {
+          const el = document.createElement('div');
+          el.className = 'class-card' + (c.id === state.classId ? ' current' : '');
+          el.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>${c.name}</strong>
+              <span class="tag exp">+${c.bonusPct}%</span>
+            </div>
+            <p class="item-desc">${c.desc}</p>
+            <div style="font-size:0.75rem; color:#cbd5e1; margin-top:8px;">${c.targetText}</div>
+          `;
+          cGrid.appendChild(el);
+        });
+
+        const rankGrid = document.getElementById('rankLadderGrid');
+        rankGrid.innerHTML = '';
+        GUILD_RANKS.forEach(r => {
+          const isCur = r.rank === tier.rank;
+          const card = document.createElement('div');
+          card.className = 'rank-pill-card' + (isCur ? ' active-rank' : '');
+          card.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>Rank ${r.rank}</strong>
+              <span class="tag ${isCur ? 'exp' : ''}">Lv.${r.minLevel}+</span>
+            </div>
+            <div style="color:var(--text-muted); margin-top:3px;">Durasi x${r.durationMult.toFixed(2)} • EXP x${r.rewardMult.toFixed(2)}</div>
+          `;
+          rankGrid.appendChild(card);
+        });
+
+        const logEl = document.getElementById('activityLog');
+        logEl.innerHTML = '';
+        state.logs.forEach(l => {
+          const d = document.createElement('div');
+          d.className = 'log-entry ' + (l.type || '');
+          d.innerHTML = `<span>${esc(l.text)}</span><span class="log-time">• ${esc(l.time)}</span>`;
+          logEl.appendChild(d);
+        });
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.getElementById('simNextDayBtn').addEventListener('click', simulateNextDay);
+      document.getElementById('simBonusSideBtn').addEventListener('click', triggerBonusSideQuest);
+      document.getElementById('openEditProfileBtn').addEventListener('click', () => openSetupModal(true));
+      document.getElementById('editProfileFromTabBtn').addEventListener('click', () => openSetupModal(true));
+      document.getElementById('cancelSetupBtn').addEventListener('click', closeSetupModal);
+      document.getElementById('skipPortalBtn').addEventListener('click', finishPortal);
+
+      document.getElementById('quickDefaultBtn').addEventListener('click', () => {
+        const was = state.onboarded;
+        state.profile = { name: 'Petualang', age: 25, weightKg: 68, heightCm: 170, activeWindow: 'auto' };
+        state.onboarded = true;
+        saveState();
+        playPortalThenEnter(!was);
+      });
+
+      document.getElementById('setupForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const was = state.onboarded;
+        state.profile = {
+          name: document.getElementById('inputName').value.trim() || 'Petualang',
+          age: parseInt(document.getElementById('inputAge').value, 10) || 25,
+          weightKg: parseFloat(document.getElementById('inputWeight').value) || 68,
+          heightCm: parseFloat(document.getElementById('inputHeight').value) || 170,
+          activeWindow: document.getElementById('inputActiveWindow').value || 'auto'
+        };
+        state.activeSideQuest = createSideQuest(state.dayNumber, state.profile.activeWindow, state.level);
+        state.onboarded = true;
+        saveState();
+        playPortalThenEnter(!was);
+      });
+
+      document.getElementById('resetDemoBtn').addEventListener('click', () => {
+        if (portalTimer) clearTimeout(portalTimer);
+        document.getElementById('portalOverlay').classList.add('hidden');
+        state = createInitialState();
+        saveState();
+        renderAll();
+        openSetupModal(false);
+      });
+
+      renderAll();
+      if (!state.onboarded) openSetupModal(false);
+    })();
+  </script>
+</body>
+</html>
